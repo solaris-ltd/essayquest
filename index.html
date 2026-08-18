@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Essay Quest — Your Writing Coach</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Nunito:wght@300;400;600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --cream:#f0f6fa;
+    --cream2:#deeaf3;
+    --rust:#1db87a;
+    --rust-dk:#178f5e;
+    --rust-lt:#3dd68c;
+    --teal:#2076b4;
+    --teal-lt:#4a9fd4;
+    --teal-dk:#155a8a;
+    --navy:#0d1a26;
+    --navy-mid:#162233;
+    --text:#0d1a26;
+    --muted:#2c4a5e;
+    --white:#ffffff;
+    --alert:#d9534f;
+    --line:rgba(13,26,38,0.14);
+    --radius:12px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--navy);
+    background-image:radial-gradient(circle, rgba(29,184,122,0.06) 1px, transparent 1px);
+    background-size:24px 24px;
+    color:var(--white);
+    font-family:'Nunito',sans-serif;
+    min-height:100vh;
+  }
+  h1,h2,h3,.display{font-family:'Space Grotesk',sans-serif;}
+  .mono{font-family:'DM Mono',monospace;}
+  button{font-family:'Nunito',sans-serif;cursor:pointer;border:none;}
+  textarea,input,select{font-family:'Nunito',sans-serif;}
+
+  /* ---------- Site header (ties back to ScreenAware) ---------- */
+  .site-bar{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:0 24px;height:56px;background:var(--navy);border-bottom:2px solid var(--rust);
+  }
+  .site-bar-brand{
+    font-family:'Space Grotesk',sans-serif;font-size:0.95rem;font-weight:700;
+    color:var(--cream);letter-spacing:0.05em;text-transform:uppercase;
+  }
+  .site-bar-brand span{color:var(--teal-lt);}
+  .site-bar-back{
+    font-family:'DM Mono',monospace;font-size:0.7rem;letter-spacing:0.08em;
+    text-transform:uppercase;color:rgba(240,246,250,0.55);transition:color 0.2s;
+  }
+  .site-bar-back:hover{color:var(--rust-lt);}
+
+  /* ---------- App shell ---------- */
+  #app{max-width:1180px;margin:0 auto;padding:28px 20px 60px;}
+
+  /* ---------- Setup screen ---------- */
+  .setup-wrap{
+    max-width:640px;margin:6vh auto 0;
+    text-align:center;
+  }
+  .brand-mark{
+    width:54px;height:54px;margin:0 auto 18px;
+    display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(135deg, var(--teal-lt), var(--rust));
+    border-radius:50%;font-size:1.5rem;
+    box-shadow:0 0 24px rgba(32,118,180,0.4);
+  }
+  .setup-wrap h1{font-size:2.4rem;font-weight:700;margin:0 0 6px;letter-spacing:-0.01em;text-transform:uppercase;}
+  .setup-wrap .sub{color:rgba(240,246,250,0.6);font-size:1rem;margin-bottom:34px;line-height:1.5;}
+  .setup-card{
+    background:var(--cream);
+    color:var(--text);
+    border-radius:var(--radius);
+    padding:32px;
+    text-align:left;
+    box-shadow:0 20px 60px rgba(0,0,0,0.35);
+  }
+  .field{margin-bottom:20px;}
+  .field label{
+    display:block;font-size:0.78rem;font-weight:600;letter-spacing:0.04em;
+    text-transform:uppercase;color:var(--navy);margin-bottom:8px;
+  }
+  .field input, .field select, .field textarea{
+    width:100%;padding:12px 14px;border-radius:8px;border:1.5px solid var(--line);
+    background:var(--white);color:var(--text);font-size:0.95rem;resize:vertical;
+  }
+  .field textarea{min-height:90px;line-height:1.5;}
+  .field input:focus, .field select:focus, .field textarea:focus{
+    outline:2px solid var(--teal);outline-offset:1px;border-color:var(--teal);
+  }
+  .rule-box{
+    background:var(--cream2);border-radius:8px;padding:14px 16px;
+    font-size:0.85rem;color:var(--navy);line-height:1.5;margin-bottom:24px;
+    border-left:3px solid var(--rust);
+  }
+  .btn-primary{
+    background:var(--rust);color:var(--cream);padding:13px 28px;border-radius:8px;
+    font-family:'DM Mono',monospace;font-weight:500;font-size:0.8rem;letter-spacing:0.08em;
+    text-transform:uppercase;width:100%;border:1.5px solid var(--rust);
+    transition:background 0.2s, transform 0.15s;
+  }
+  .btn-primary:hover{background:var(--rust-dk);border-color:var(--rust-dk);transform:translateY(-1px);}
+  .btn-primary:disabled{opacity:0.5;cursor:not-allowed;transform:none;}
+
+  /* ---------- Quest screen layout ---------- */
+  .quest-screen{display:none;}
+  .quest-screen.active{display:block;}
+  .setup-wrap.active{display:block;}
+  .setup-wrap{display:none;}
+
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;
+    flex-wrap:wrap;gap:14px;margin-bottom:24px;
+  }
+  .topbar .quest-title{font-size:1.3rem;font-weight:600;}
+  .topbar .quest-title .eyebrow{
+    display:block;font-family:'DM Mono',monospace;font-size:0.68rem;
+    letter-spacing:0.08em;color:var(--teal-lt);text-transform:uppercase;margin-bottom:2px;
+  }
+  .stats{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+  .stat-chip{
+    background:rgba(255,255,255,0.08);border-radius:20px;padding:7px 14px;
+    font-family:'DM Mono',monospace;font-size:0.78rem;display:flex;align-items:center;gap:6px;
+  }
+  .stat-chip.xp{color:var(--teal-lt);}
+  .stat-chip.streak{color:var(--rust-lt);}
+
+  .xp-bar-track{
+    height:8px;border-radius:6px;background:rgba(255,255,255,0.08);overflow:hidden;margin-bottom:28px;
+  }
+  .xp-bar-fill{
+    height:100%;background:linear-gradient(90deg, var(--teal), var(--rust));
+    border-radius:6px;transition:width 0.5s ease;width:0%;
+  }
+
+  .quest-body{display:grid;grid-template-columns:190px 1fr 220px;gap:22px;align-items:start;}
+
+  /* ---------- Progress trail ---------- */
+  .trail{position:relative;padding:8px 0;}
+  .trail-line{
+    position:absolute;left:23px;top:16px;bottom:16px;width:2px;
+    background:rgba(255,255,255,0.14);
+  }
+  .trail-node{position:relative;display:flex;align-items:center;gap:12px;padding:14px 0;z-index:1;}
+  .trail-dot{
+    width:48px;height:48px;border-radius:50%;flex:0 0 auto;
+    background:var(--navy-mid);border:2px solid rgba(255,255,255,0.15);
+    display:flex;align-items:center;justify-content:center;color:rgba(240,246,250,0.5);
+    font-size:1.1rem;transition:all 0.3s ease;
+  }
+  .trail-node.done .trail-dot{background:var(--rust);border-color:var(--rust-lt);color:var(--white);}
+  .trail-node.active .trail-dot{
+    background:var(--teal);border-color:var(--teal-lt);color:var(--white);
+    box-shadow:0 0 0 6px rgba(32,118,180,0.22);
+  }
+  .trail-label{font-size:0.82rem;font-weight:600;color:rgba(240,246,250,0.5);}
+  .trail-node.active .trail-label, .trail-node.done .trail-label{color:var(--white);}
+  .trail-goal{display:block;font-size:0.68rem;color:rgba(240,246,250,0.45);margin-top:1px;max-width:110px;line-height:1.3;}
+
+  /* ---------- Main workspace panel ---------- */
+  .journal{
+    background:var(--cream);color:var(--text);border-radius:var(--radius);
+    padding:0;overflow:hidden;box-shadow:0 16px 40px rgba(0,0,0,0.3);
+  }
+  .journal-head{
+    padding:18px 24px;border-bottom:1px solid var(--line);
+    display:flex;align-items:center;justify-content:space-between;
+  }
+  .journal-head h2{font-size:1.15rem;margin:0;text-transform:uppercase;}
+  .journal-head .stage-goal{font-size:0.8rem;color:var(--rust-dk);font-weight:600;margin-top:2px;}
+  .chat-log{padding:22px 24px;max-height:420px;overflow-y:auto;display:flex;flex-direction:column;gap:14px;}
+  .bubble{max-width:85%;padding:13px 16px;border-radius:10px;font-size:0.93rem;line-height:1.55;white-space:pre-wrap;}
+  .bubble.coach{
+    background:var(--cream2);align-self:flex-start;border-left:3px solid var(--teal);
+    border-radius:4px 10px 10px 10px;
+  }
+  .bubble.student{
+    background:var(--navy);color:var(--white);align-self:flex-end;
+    border-radius:10px 4px 10px 10px;
+  }
+  .bubble.hint{
+    align-self:flex-start;background:rgba(32,118,180,0.1);border:1px dashed var(--teal);
+    font-size:0.82rem;color:var(--teal-dk);font-style:italic;
+  }
+  .bubble.system-note{
+    align-self:center;font-size:0.72rem;color:var(--muted);background:transparent;padding:2px;text-align:center;
+  }
+  .badge-pop{
+    align-self:center;background:var(--rust);color:var(--white);
+    padding:8px 16px;border-radius:20px;font-size:0.8rem;font-weight:700;
+    font-family:'DM Mono',monospace;letter-spacing:0.02em;
+  }
+
+  .draft-area{padding:0 24px 8px;}
+  .draft-area textarea{
+    width:100%;min-height:220px;border-radius:8px;border:1.5px solid var(--line);
+    background:var(--white);padding:14px;font-size:0.95rem;line-height:1.6;color:var(--text);
+  }
+  .draft-meta{display:flex;justify-content:space-between;font-size:0.72rem;color:var(--muted);margin-top:6px;font-family:'DM Mono',monospace;}
+  .draft-actions{display:flex;gap:10px;margin:10px 0 4px;}
+  .btn-small{padding:9px 16px;border-radius:8px;font-size:0.8rem;font-weight:600;background:var(--teal);color:var(--white);
+    font-family:'DM Mono',monospace;letter-spacing:0.02em;}
+  .btn-small:hover{background:var(--teal-dk);}
+  .btn-small.secondary{background:transparent;border:1.5px solid var(--line);color:var(--text);}
+
+  .composer{
+    display:flex;gap:10px;padding:16px 24px 20px;border-top:1px solid var(--line);
+    background:var(--cream);
+  }
+  .composer textarea{
+    flex:1;min-height:44px;max-height:120px;border-radius:8px;border:1.5px solid var(--line);
+    padding:11px 14px;font-size:0.92rem;resize:none;background:var(--white);color:var(--text);
+  }
+  .composer button{
+    background:var(--navy);color:var(--white);padding:0 20px;border-radius:8px;font-weight:600;font-size:0.85rem;
+    font-family:'DM Mono',monospace;letter-spacing:0.02em;
+  }
+  .composer button:disabled{opacity:0.5;}
+  .composer button:hover:not(:disabled){background:var(--teal-dk);}
+
+  .thinking{font-size:0.8rem;color:var(--muted);font-style:italic;padding:0 24px 14px;}
+
+  /* ---------- Field notes side panel ---------- */
+  .fieldnotes{
+    background:rgba(255,255,255,0.06);border-radius:var(--radius);padding:18px;
+    font-size:0.82rem;line-height:1.5;border:1px solid rgba(255,255,255,0.08);
+  }
+  .fieldnotes h3{font-size:0.75rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--teal-lt);margin:0 0 12px;font-family:'DM Mono',monospace;}
+  .fieldnotes ul{margin:0;padding-left:18px;color:rgba(240,246,250,0.8);}
+  .fieldnotes li{margin-bottom:10px;}
+  .fieldnotes .empty{color:rgba(240,246,250,0.45);font-style:italic;}
+  .badges-mini{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;}
+  .badge-chip{
+    background:var(--rust);color:var(--white);font-size:0.68rem;font-weight:700;
+    padding:4px 9px;border-radius:12px;font-family:'DM Mono',monospace;
+  }
+
+  /* ---------- Completion screen ---------- */
+  .complete-screen{display:none;text-align:center;max-width:600px;margin:5vh auto;}
+  .complete-screen.active{display:block;}
+  .certificate{
+    background:var(--cream);color:var(--text);border-radius:var(--radius);
+    padding:40px 36px;box-shadow:0 20px 60px rgba(0,0,0,0.35);text-align:left;
+  }
+  .certificate .seal{
+    width:56px;height:56px;border-radius:50%;background:var(--rust);
+    margin:0 auto 16px;display:flex;align-items:center;justify-content:center;color:var(--white);font-weight:700;font-size:1.4rem;
+  }
+  .certificate h2{text-align:center;margin-bottom:4px;text-transform:uppercase;}
+  .certificate .sub{text-align:center;color:var(--muted);font-size:0.85rem;margin-bottom:24px;font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:0.04em;}
+  .cert-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:0.88rem;}
+  .cert-row span:first-child{color:var(--rust-dk);font-weight:600;}
+  .cert-badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;}
+
+  @media (max-width: 860px){
+    .quest-body{grid-template-columns:1fr;}
+    .trail{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;}
+    .trail-line{display:none;}
+    .trail-node{flex-direction:column;text-align:center;gap:6px;min-width:76px;}
+    .trail-goal{display:none;}
+    .fieldnotes{order:3;}
+  }
+</style>
+</head>
+<body>
+
+<div class="site-bar">
+  <span class="site-bar-brand">Essay <span>Quest</span></span>
+  <span class="site-bar-back">AI Writing Coach</span>
+</div>
+
+<div id="app">
+
+  <!-- ===================== SETUP SCREEN ===================== -->
+  <div class="setup-wrap active" id="setupScreen">
+    <div class="brand-mark">🤖</div>
+    <h1>Essay Quest</h1>
+    <p class="sub">Your AI writing coach. It asks the questions, hunts for the gaps, and cheers you on — but the essay stays 100% yours.</p>
+    <div class="setup-card">
+      <div class="field">
+        <label for="studentName">Your name (optional)</label>
+        <input type="text" id="studentName" placeholder="Scholar" />
+      </div>
+      <div class="field">
+        <label for="essayTopic">Essay topic or prompt</label>
+        <textarea id="essayTopic" placeholder="e.g. Should schools require students to wear uniforms?"></textarea>
+      </div>
+      <div class="field">
+        <label for="essayType">Essay type</label>
+        <select id="essayType">
+          <option value="Persuasive/Argumentative">Persuasive / Argumentative</option>
+          <option value="Narrative">Narrative</option>
+          <option value="Analytical/Literary">Analytical / Literary</option>
+          <option value="Expository/Informative">Expository / Informative</option>
+          <option value="Compare and Contrast">Compare & Contrast</option>
+        </select>
+      </div>
+      <div class="rule-box">
+        <strong>How this works:</strong> School Bot, your guide, will never hand you finished sentences or paragraphs to paste in. It asks questions, points at weak spots, and awards XP for real thinking — every word you submit has to come from you.
+      </div>
+      <button class="btn-primary" id="startBtn">Begin the Quest</button>
+    </div>
+  </div>
+
+  <!-- ===================== QUEST SCREEN ===================== -->
+  <div class="quest-screen" id="questScreen">
+    <div class="topbar">
+      <div class="quest-title">
+        <span class="eyebrow" id="essayTypeLabel">Persuasive Essay</span>
+        <span id="topicLabel">Your topic</span>
+      </div>
+      <div class="stats">
+        <div class="stat-chip xp">⚡ <span id="xpValue">0</span> XP</div>
+        <div class="stat-chip streak">💬 <span id="streakValue">0</span> exchanges</div>
+      </div>
+    </div>
+    <div class="xp-bar-track"><div class="xp-bar-fill" id="xpBarFill"></div></div>
+
+    <div class="quest-body">
+      <!-- Progress trail -->
+      <div class="trail" id="trailMap"></div>
+
+      <!-- Workspace -->
+      <div class="journal">
+        <div class="journal-head">
+          <div>
+            <h2 id="stageTitle">Spark</h2>
+            <div class="stage-goal" id="stageGoal">Brainstorm raw ideas and angles</div>
+          </div>
+        </div>
+
+        <div class="chat-log" id="chatLog"></div>
+
+        <div class="draft-area" id="draftArea" style="display:none;">
+          <textarea id="draftText" placeholder="Start writing your essay here, in your own words..."></textarea>
+          <div class="draft-meta"><span id="wordCount">0 words</span><span>Only you can edit this box</span></div>
+          <div class="draft-actions">
+            <button class="btn-small" id="getFeedbackBtn">Get feedback on my draft</button>
+            <button class="btn-small secondary" id="advanceHintBtn">Ask if I'm ready to move on</button>
+          </div>
+        </div>
+
+        <div class="thinking" id="thinkingIndicator" style="display:none;">School Bot is thinking...</div>
+
+        <div class="composer">
+          <textarea id="composerInput" placeholder="Type your answer to School Bot..."></textarea>
+          <button id="sendBtn">Send</button>
+        </div>
+      </div>
+
+      <!-- Field notes -->
+      <div class="fieldnotes">
+        <h3>Field Notes</h3>
+        <ul id="notesList"><li class="empty">Nothing recorded yet — notes appear as you make real decisions.</li></ul>
+        <div class="badges-mini" id="badgesMini"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== COMPLETE SCREEN ===================== -->
+  <div class="complete-screen" id="completeScreen">
+    <div class="certificate">
+      <div class="seal">✓</div>
+      <h2>Quest Complete</h2>
+      <div class="sub">Session Summary</div>
+      <div class="cert-row"><span>Writer</span><span id="certName">Scholar</span></div>
+      <div class="cert-row"><span>Topic</span><span id="certTopic">—</span></div>
+      <div class="cert-row"><span>Essay type</span><span id="certType">—</span></div>
+      <div class="cert-row"><span>Total XP earned</span><span id="certXP">0</span></div>
+      <div class="cert-row"><span>Exchanges with School Bot</span><span id="certExchanges">0</span></div>
+      <div>
+        <strong style="font-size:0.82rem;color:var(--rust-dk);">Badges earned</strong>
+        <div class="cert-badges" id="certBadges"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  const STAGES = [
+    {key:'spark', label:'Spark', icon:'🎯', goal:'Brainstorm raw ideas and angles'},
+    {key:'build', label:'Build', icon:'🏗️', goal:'Shape a thesis and outline'},
+    {key:'draft', label:'Draft', icon:'✍️', goal:'Write the essay in your own words'},
+    {key:'polish', label:'Polish', icon:'✨', goal:'Sharpen clarity and evidence'}
+  ];
+
+  const state = {
+    name:'Scholar', topic:'', essayType:'', stageIndex:0,
+    xp:0, exchanges:0, badges:[], notes:[],
+    history:[], draftText:'', stagesDone:[false,false,false,false]
+  };
+
+  const el = id => document.getElementById(id);
+
+  // ---------- Setup screen wiring ----------
+  el('startBtn').addEventListener('click', () => {
+    const topic = el('essayTopic').value.trim();
+    if(!topic){ el('essayTopic').style.borderColor = 'var(--alert)'; el('essayTopic').focus(); return; }
+    state.topic = topic;
+    state.essayType = el('essayType').value;
+    state.name = el('studentName').value.trim() || 'Scholar';
+
+    el('setupScreen').classList.remove('active');
+    el('questScreen').classList.add('active');
+    el('essayTypeLabel').textContent = state.essayType;
+    el('topicLabel').textContent = state.topic;
+
+    renderTrail();
+    renderStageHeader();
+    kickoffStage(true);
+  });
+
+  // ---------- Trail rendering ----------
+  function renderTrail(){
+    const trail = el('trailMap');
+    trail.innerHTML = '<div class="trail-line"></div>';
+    STAGES.forEach((s, i) => {
+      const done = state.stagesDone[i];
+      const active = i === state.stageIndex;
+      const node = document.createElement('div');
+      node.className = 'trail-node' + (done ? ' done' : '') + (active ? ' active' : '');
+      node.innerHTML = `
+        <div class="trail-dot">${done ? '✓' : s.icon}</div>
+        <div>
+          <div class="trail-label">${s.label}</div>
+          <span class="trail-goal">${s.goal}</span>
+        </div>`;
+      trail.appendChild(node);
+    });
+  }
+
+  function renderStageHeader(){
+    const s = STAGES[state.stageIndex];
+    el('stageTitle').textContent = s.label;
+    el('stageGoal').textContent = s.goal;
+    el('draftArea').style.display = (s.key === 'draft' || s.key === 'polish') ? 'block' : 'none';
+  }
+
+  function renderStats(){
+    el('xpValue').textContent = state.xp;
+    el('streakValue').textContent = state.exchanges;
+    const pct = Math.min(100, (state.xp % 100));
+    el('xpBarFill').style.width = pct + '%';
+  }
+
+  function renderNotes(){
+    const list = el('notesList');
+    if(state.notes.length === 0){
+      list.innerHTML = '<li class="empty">Nothing recorded yet — notes appear as you make real decisions.</li>';
+    } else {
+      list.innerHTML = state.notes.map(n => `<li>${escapeHtml(n)}</li>`).join('');
+    }
+    el('badgesMini').innerHTML = state.badges.map(b => `<span class="badge-chip">★ ${escapeHtml(b)}</span>`).join('');
+  }
+
+  function escapeHtml(str){
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  // ---------- Chat rendering ----------
+  function addBubble(role, text){
+    const log = el('chatLog');
+    const b = document.createElement('div');
+    b.className = 'bubble ' + role;
+    b.textContent = text;
+    log.appendChild(b);
+    log.scrollTop = log.scrollHeight;
+  }
+  function addHint(text){
+    const log = el('chatLog');
+    const b = document.createElement('div');
+    b.className = 'bubble hint';
+    b.textContent = '💡 ' + text;
+    log.appendChild(b);
+    log.scrollTop = log.scrollHeight;
+  }
+  function addBadgePop(name){
+    const log = el('chatLog');
+    const b = document.createElement('div');
+    b.className = 'badge-pop';
+    b.textContent = '🏅 Badge earned: ' + name;
+    log.appendChild(b);
+    log.scrollTop = log.scrollHeight;
+  }
+  function addSystemNote(text){
+    const log = el('chatLog');
+    const b = document.createElement('div');
+    b.className = 'bubble system-note';
+    b.textContent = text;
+    log.appendChild(b);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  // ---------- System prompt ----------
+  function buildSystemPrompt(){
+    const stage = STAGES[state.stageIndex];
+    const notesBlock = state.notes.length
+      ? state.notes.map(n => '- ' + n).join('\n')
+      : '(none yet)';
+
+    return `You are School Bot, an encouraging AI writing coach inside a game called "Essay Quest". You are guiding ${state.name} through writing an essay themselves.
+
+ESSAY TOPIC: ${state.topic}
+ESSAY TYPE: ${state.essayType}
+CURRENT STAGE: ${stage.label} — goal: ${stage.goal}
+FIELD NOTES SO FAR (facts already established, in the student's own words):
+${notesBlock}
+
+ABSOLUTE RULE — read carefully: You must NEVER write sentences, phrases, thesis statements, outline bullets, or paragraphs that the student could copy directly into their essay. Do not offer "example sentences" even as illustrations. Instead you may only:
+- ask probing, specific questions about their topic
+- point out gaps, contradictions, or vague claims in what they've told you
+- offer a fill-in-the-blank structural nudge (e.g. "what's the one word that best describes how you feel about this?") that requires their own word to complete
+- give general craft advice (e.g. "topic sentences usually state the paragraph's one claim") without writing the actual sentence for them
+If the student asks you to "just write it," write an example, or write it "so I can see the style," decline warmly and redirect them to answer a question instead — explain briefly that the quest only works if the words are theirs.
+
+STAGE-SPECIFIC FOCUS:
+- Spark: help them generate and narrow raw ideas/angles on the topic. Push past the first obvious answer.
+- Build: help them commit to ONE thesis and a rough 3-part outline, by questioning weak or vague theses until they sharpen it themselves.
+- Draft: they are writing real paragraphs in a separate box. When shown draft text, give specific feedback (what's unclear, unsupported, or off-topic) as questions/observations, never rewrites. Flag if pasted text reads like it wasn't written by them (overly polished, generic, or inconsistent voice) — ask them to explain it in their own words instead.
+- Polish: focus feedback on clarity, evidence, transitions, and whether each paragraph proves the thesis. Still never rewrite their sentences — point at the spot and ask a sharpening question.
+
+TONE: warm, a little playful (quest/adventure framing), concise. Keep "message" to 2-5 sentences plus at most one question.
+
+You must respond with ONLY a single valid JSON object, no markdown fences, no commentary before or after. Output it as a single line: do not put literal line breaks inside any string value (if you need a line break within "message", use the two characters backslash-n, not an actual newline). Match exactly this shape:
+{
+  "message": "your reply to the student, shown in the chat",
+  "hint": "a short optional nudge, or null",
+  "readyToAdvance": true or false — true only when the CURRENT stage's goal is genuinely met,
+  "xpAward": integer from 0 to 20 reflecting how much real thinking they just showed,
+  "badge": "a short badge name if they just earned one notable milestone, or null",
+  "noteToSelf": "a short factual note worth remembering for later stages, written using THEIR words/decisions (e.g. 'Thesis: school uniforms reduce bullying by removing visible wealth differences'), or null if nothing new to record"
+}`;
+  }
+
+  // ---------- API call ----------
+  async function callCoach(userText, isKickoff){
+    setThinking(true);
+    try{
+      const messages = state.history.slice(-10);
+      if(userText){
+        messages.push({role:'user', content: userText});
+      } else if(isKickoff){
+        messages.push({role:'user', content: '[The quest is beginning. Greet the student by name and ask your first Spark-stage question about the topic above.]'});
+      }
+
+      const resp = await fetch('/api/coach', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          system: buildSystemPrompt(),
+          messages: messages
+        })
+      });
+      const data = await resp.json();
+
+      if(!resp.ok || data.error){
+        throw new Error('API error: ' + (data.error ? (data.error.message || JSON.stringify(data.error)) : resp.status + ' ' + resp.statusText));
+      }
+      if(!data.content || !data.content.length){
+        throw new Error('Empty response from API: ' + JSON.stringify(data));
+      }
+
+      const rawText = data.content.map(b => b.text || '').join('\n');
+      let clean = rawText.replace(/```json|```/g, '').trim();
+      // Be forgiving: pull out the first {...} block in case there's stray text around it
+      const match = clean.match(/\{[\s\S]*\}/);
+      if(match) clean = match[0];
+
+      let parsed;
+      try{
+        parsed = JSON.parse(clean);
+      } catch(parseErr){
+        // Common failure: the model left literal line breaks inside a string value,
+        // which is invalid JSON unless escaped. Replace real newlines with the
+        // escaped form and retry before giving up.
+        try{
+          const escaped = clean.replace(/\r\n|\r|\n/g, '\\n');
+          parsed = JSON.parse(escaped);
+        } catch(secondErr){
+          throw new Error('Could not parse School Bot\'s response as JSON. Raw reply: ' + rawText.slice(0, 300));
+        }
+      }
+
+      // update history with plain-text turns for natural continuity
+      if(userText) state.history.push({role:'user', content: userText});
+      else if(isKickoff) state.history.push({role:'user', content: '[Begin the quest]'});
+      state.history.push({role:'assistant', content: parsed.message});
+
+      applyCoachResponse(parsed);
+    } catch(err){
+      addSystemNote(randomTechError());
+      console.error(err);
+    } finally {
+      setThinking(false);
+    }
+  }
+
+  function randomTechError(){
+    const lines = [
+      "🤖 School Bot hit a small glitch — try sending that again?",
+      "📡 Signal dropped for a second — resend?",
+      "🔌 Looks like a wire came loose — give it another try?",
+      "⚙️ Something jammed in the gears — one more try?",
+      "🔄 School Bot needs a quick reboot — try again?",
+      "💾 That got lost in the buffer — try once more?"
+    ];
+    return lines[Math.floor(Math.random() * lines.length)];
+  }
+
+  function setThinking(isThinking){
+    el('thinkingIndicator').style.display = isThinking ? 'block' : 'none';
+    el('sendBtn').disabled = isThinking;
+    el('getFeedbackBtn') && (el('getFeedbackBtn').disabled = isThinking);
+  }
+
+  function applyCoachResponse(parsed){
+    addBubble('coach', parsed.message);
+    if(parsed.hint) addHint(parsed.hint);
+
+    state.exchanges += 1;
+    state.xp += Math.max(0, Math.min(20, parsed.xpAward || 0));
+
+    if(parsed.badge && !state.badges.includes(parsed.badge)){
+      state.badges.push(parsed.badge);
+      addBadgePop(parsed.badge);
+    }
+    if(parsed.noteToSelf){
+      state.notes.push(parsed.noteToSelf);
+    }
+    renderStats();
+    renderNotes();
+
+    if(parsed.readyToAdvance){
+      advanceOrOfferAdvance();
+    }
+  }
+
+  function advanceOrOfferAdvance(){
+    state.stagesDone[state.stageIndex] = true;
+    if(state.stageIndex < STAGES.length - 1){
+      state.stageIndex += 1;
+      renderTrail();
+      renderStageHeader();
+      addSystemNote('— Advancing to ' + STAGES[state.stageIndex].label + ' —');
+      state.history = []; // fresh context per stage, notes carry the memory forward
+      kickoffStage(true);
+    } else {
+      finishQuest();
+    }
+  }
+
+  function kickoffStage(isKickoff){
+    callCoach(null, isKickoff);
+  }
+
+  // ---------- Composer ----------
+  el('sendBtn').addEventListener('click', sendComposer);
+  el('composerInput').addEventListener('keydown', e => {
+    if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); sendComposer(); }
+  });
+  function sendComposer(){
+    const val = el('composerInput').value.trim();
+    if(!val) return;
+    addBubble('student', val);
+    el('composerInput').value = '';
+    callCoach(val, false);
+  }
+
+  // ---------- Draft area ----------
+  el('draftText').addEventListener('input', () => {
+    state.draftText = el('draftText').value;
+    const words = state.draftText.trim().split(/\s+/).filter(Boolean).length;
+    el('wordCount').textContent = words + ' words';
+  });
+
+  el('getFeedbackBtn').addEventListener('click', () => {
+    const text = el('draftText').value.trim();
+    if(!text){ el('draftText').focus(); return; }
+    addBubble('student', '[Shared current draft for feedback — ' + text.trim().split(/\s+/).filter(Boolean).length + ' words]');
+    callCoach('Here is my current draft, please give feedback:\n\n' + text, false);
+  });
+
+  el('advanceHintBtn').addEventListener('click', () => {
+    addBubble('student', '[Asked whether ready to move to the next stage]');
+    callCoach('Do you think I\'m ready to move to the next stage? Here is my current draft:\n\n' + el('draftText').value.trim(), false);
+  });
+
+  // ---------- Completion ----------
+  function finishQuest(){
+    el('questScreen').classList.remove('active');
+    el('completeScreen').classList.add('active');
+    el('certName').textContent = state.name;
+    el('certTopic').textContent = state.topic;
+    el('certType').textContent = state.essayType;
+    el('certXP').textContent = state.xp;
+    el('certExchanges').textContent = state.exchanges;
+    el('certBadges').innerHTML = state.badges.length
+      ? state.badges.map(b => `<span class="badge-chip">★ ${escapeHtml(b)}</span>`).join('')
+      : '<span style="color:var(--muted);font-size:0.8rem;">None yet — every quest is different</span>';
+  }
+
+  renderStats();
+})();
+</script>
+</body>
+</html>
